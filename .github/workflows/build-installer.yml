@@ -22,15 +22,12 @@ jobs:
           - platform: 'windows-latest'
             artifact_name: 'installer-windows'
             bin_name: 'astral-ai-installer-windows.exe'
-            rust_target: ''
           - platform: 'ubuntu-latest'
             artifact_name: 'installer-linux'
             bin_name: 'astral-ai-installer-linux'
-            rust_target: ''
           - platform: 'macos-latest'
             artifact_name: 'installer-macos'
             bin_name: 'astral-ai-installer-macos'
-            rust_target: 'aarch64-apple-darwin x86_64-apple-darwin'
 
     runs-on: ${{ matrix.platform }}
 
@@ -40,8 +37,6 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.rust_target }}
 
       - name: Build Windows installer
         if: matrix.platform == 'windows-latest'
@@ -62,6 +57,7 @@ jobs:
       - name: Build macOS Universal installer (Apple Silicon + Intel)
         if: matrix.platform == 'macos-latest'
         run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
           cargo build --release --manifest-path installer/Cargo.toml --target aarch64-apple-darwin
           cargo build --release --manifest-path installer/Cargo.toml --target x86_64-apple-darwin
           mkdir -p out

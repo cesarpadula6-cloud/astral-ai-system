@@ -104,6 +104,21 @@ O **Astral AI System** é um **orquestrador multi-agente open-source com 7 slots
 
 ### Como Instalar e Executar
 
+#### Instalar com 1 Comando (Linux, macOS e Windows)
+
+- **Linux / macOS:**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/cesarpadula6-cloud/astral-ai-system/main/install.sh | sh
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  irm https://raw.githubusercontent.com/cesarpadula6-cloud/astral-ai-system/main/install.ps1 | iex
+  ```
+- **Para executar após instalar (em qualquer sistema):**
+  ```bash
+  astral-ai
+  ```
+
 #### Opção 1 — App Desktop (Linux, Windows e macOS)
 1. Acesse a página de [Releases](https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest) e baixe o instalador do seu sistema:
    - **Linux:** `.AppImage` (marque como executável com `chmod +x Astral*.AppImage` e execute) ou `.deb` (`sudo dpkg -i astral-ai-system*.deb`).
