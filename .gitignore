@@ -1,0 +1,27 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo

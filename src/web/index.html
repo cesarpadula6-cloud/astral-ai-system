@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Astral AI System — Orquestrador Multi-Agente Open-Source com 7 slots BYOK, Loop de Correção do Juiz, Web App estático e Desktop Tauri." />
+  <title>Astral AI System — Orquestrador Multi-Agente</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Global Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#landing" class="brand" data-nav="landing" aria-label="Astral AI System — Início">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="10" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="19" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.5"/>
+          <path d="M32 11L36.2 27.8L53 32L36.2 36.2L32 53L27.8 36.2L11 32L27.8 27.8L32 11Z" fill="currentColor"/>
+          <circle cx="32" cy="32" r="3.2" fill="var(--bg)"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">ASTRAL AI</span>
+          <span class="brand-sub">SYSTEM // 7-AGENT</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-nav="landing" type="button">Início</button>
+        <button class="nav-btn" data-nav="config" type="button">Agentes (7 Slots)</button>
+        <button class="nav-btn" data-nav="studio" type="button">Estúdio</button>
+      </nav>
+
+      <div class="header-controls">
+        <label class="accent-picker" title="Custom Accent — Escolha sua cor de destaque">
+          <span class="accent-label">Accent</span>
+          <input id="accentColorInput" type="color" value="#ffffff" aria-label="Cor de destaque personalizada" />
+        </label>
+        <button id="accentResetBtn" class="icon-btn" type="button" title="Restaurar monocromático puro" aria-label="Restaurar cor monocromática">
+          ↺
+        </button>
+        <button id="themeToggleBtn" class="theme-btn" type="button" aria-label="Alternar tema Astral Dark / Astral Light">
+          <span id="themeToggleIcon" aria-hidden="true">◐</span>
+          <span id="themeToggleLabel">Astral Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- =========================================================
+         SEÇÃO 1 — LANDING PAGE
+    ========================================================== -->
+    <section id="view-landing" class="view active" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="hero-kicker">OPEN-SOURCE · BYOK · ZERO DEPENDÊNCIAS PESADAS</div>
+        <h1 id="hero-title" class="hero-title">
+          Orquestração Multi-Agente<br />em Pipeline de Alta Precisão.
+        </h1>
+        <p class="hero-lead">
+          Sete agentes especializados trabalhando em sequência — do refinamento do prompt ao código,
+          design e auditoria automática com loop de correção pelo Juiz. Rode no navegador ou como app
+          desktop nativo leve via Tauri.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-nav="studio" type="button">
+            Abrir Web App (Estúdio) →
+          </button>
+          <button class="btn btn-secondary" data-nav="config" type="button">
+            Configurar 7 Slots (BYOK)
+          </button>
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/cesarpadula6-cloud/astral-ai-system"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric">
+            <span class="metric-value">07</span>
+            <span class="metric-label">Slots Independentes</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">100%</span>
+            <span class="metric-label">Client-Side / Local-First</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">OpenAI API</span>
+            <span class="metric-label">Ollama · HF · Groq · OpenRouter · Gemini</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">MIT</span>
+            <span class="metric-label">Licença Open-Source</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagrama Interativo dos 7 Agentes -->
+      <section class="panel section-block" aria-labelledby="diagram-heading">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">ARQUITETURA DO MOTOR</span>
+            <h2 id="diagram-heading">Pipeline Sequencial dos 7 Agentes</h2>
+          </div>
+          <span class="hint">Clique em qualquer agente para inspecionar seu papel</span>
+        </div>
+
+        <div id="interactiveDiagram" class="diagram-flow" role="list" aria-label="Fluxo dos 7 agentes">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="diagram-loop-bar">
+          <span class="loop-badge">LOOP DE CORREÇÃO</span>
+          <p>
+            Se o <strong>Juiz</strong> retornar <code>REPROVADO</code> + lista de erros, o pipeline reinicia automaticamente
+            a partir da <strong>Master</strong> injetando o feedback técnico, respeitando <code>maxRetries</code> (padrão: 3).
+          </p>
+        </div>
+
+        <div id="diagramDetailCard" class="diagram-detail">
+          <!-- Populated dynamically when a node is selected -->
+        </div>
+      </section>
+
+      <!-- Download Desktop Multiplataforma -->
+      <section class="panel section-block" aria-labelledby="downloads-heading">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">APP DESKTOP NATIVO (TAURI)</span>
+            <h2 id="downloads-heading">Download Multiplataforma</h2>
+          </div>
+          <a
+            class="text-link"
+            href="https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver todas as Releases ↗
+          </a>
+        </div>
+
+        <div class="downloads-grid">
+          <article class="download-card">
+            <div class="os-tag">LINUX</div>
+            <h3>Linux Desktop</h3>
+            <p>Binários leves e portáteis para distribuições modernas sem overhead de Electron.</p>
+            <div class="format-pills">
+              <span>.AppImage</span>
+              <span>.deb</span>
+            </div>
+            <a
+              class="btn btn-secondary btn-full"
+              href="https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Baixar para Linux ↗
+            </a>
+          </article>
+
+          <article class="download-card">
+            <div class="os-tag">WINDOWS</div>
+            <h3>Windows Desktop</h3>
+            <p>Instalador nativo usando WebView2 do sistema operacional para máxima performance.</p>
+            <div class="format-pills">
+              <span>.exe (NSIS)</span>
+              <span>.msi</span>
+            </div>
+            <a
+              class="btn btn-secondary btn-full"
+              href="https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Baixar para Windows ↗
+            </a>
+          </article>
+
+          <article class="download-card">
+            <div class="os-tag">MACOS</div>
+            <h3>macOS Desktop</h3>
+            <p>Compilação nativa para Apple Silicon (M1/M2/M3/M4) e processadores Intel x86_64.</p>
+            <div class="format-pills">
+              <span>.dmg</span>
+              <span>.app (Apple Silicon &amp; Intel)</span>
+            </div>
+            <a
+              class="btn btn-secondary btn-full"
+              href="https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Baixar para macOS ↗
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <!-- Seção Discreta de Doação / Apoio -->
+      <section class="panel section-block support-section" aria-labelledby="support-heading">
+        <div class="support-grid">
+          <div class="support-copy">
+            <span class="eyebrow">APOIO OPEN-SOURCE</span>
+            <h2 id="support-heading">Mantenha o Astral AI System livre e independente</h2>
+            <p>
+              O Astral AI System é 100% open-source, gratuito e sem telemetria. Se a ferramenta
+              acelera seus projetos, considere apoiar o desenvolvimento contínuo.
+            </p>
+            <div class="support-links">
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/sponsors/cesarpadula6-cloud"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub Sponsors ↗
+              </a>
+              <a
+                class="btn btn-ghost"
+                href="https://ko-fi.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ko-fi ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="pix-box">
+            <div class="pix-qr-placeholder" aria-label="Espaço reservado para QR Code Pix">
+              <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <rect x="4" y="4" width="112" height="112" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+                <rect x="16" y="16" width="26" height="26" stroke="currentColor" stroke-width="3"/>
+                <rect x="23" y="23" width="12" height="12" fill="currentColor"/>
+                <rect x="78" y="16" width="26" height="26" stroke="currentColor" stroke-width="3"/>
+                <rect x="85" y="23" width="12" height="12" fill="currentColor"/>
+                <rect x="16" y="78" width="26" height="26" stroke="currentColor" stroke-width="3"/>
+                <rect x="23" y="85" width="12" height="12" fill="currentColor"/>
+                <rect x="52" y="52" width="16" height="16" fill="currentColor"/>
+                <rect x="78" y="78" width="10" height="10" fill="currentColor"/>
+                <rect x="94" y="94" width="10" height="10" fill="currentColor"/>
+                <rect x="52" y="22" width="8" height="8" fill="currentColor"/>
+                <rect x="22" y="56" width="8" height="8" fill="currentColor"/>
+                <rect x="86" y="56" width="12" height="8" fill="currentColor"/>
+              </svg>
+              <span>QR CODE PIX</span>
+            </div>
+            <div class="pix-meta">
+              <span class="pix-label">Chave Pix (substitua pela sua chave)</span>
+              <div class="pix-copy-row">
+                <code id="pixKeyValue">astral-ai-sponsors@exemplo.org</code>
+                <button id="copyPixBtn" class="btn btn-sm btn-secondary" type="button">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         SEÇÃO 2 — CONFIGURAÇÃO DOS 7 SLOTS (BYOK)
+    ========================================================== -->
+    <section id="view-config" class="view" aria-labelledby="config-heading">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">BRING YOUR OWN KEY (BYOK)</span>
+          <h1 id="config-heading">Configuração dos 7 Slots</h1>
+          <p class="page-subtitle">
+            Configure provedor, endpoint, API Key e modelo de forma independente para cada agente.
+            Tudo é salvo localmente no navegador (<code>localStorage</code>).
+          </p>
+        </div>
+
+        <div class="config-actions">
+          <button id="detectOllamaBtn" class="btn btn-secondary" type="button">
+            Detectar Modelos Ollama
+          </button>
+          <button id="applyDemoBtn" class="btn btn-ghost" type="button" title="Configura os 7 slots em modo simulação offline">
+            Ativar Modo Demo
+          </button>
+          <button id="exportConfigBtn" class="btn btn-secondary" type="button">
+            Exportar .json
+          </button>
+          <label class="btn btn-secondary file-btn">
+            Importar .json
+            <input id="importConfigInput" type="file" accept="application/json,.json" hidden />
+          </label>
+          <button id="resetConfigBtn" class="btn btn-ghost" type="button">
+            Restaurar Padrão
+          </button>
+        </div>
+      </div>
+
+      <!-- Ollama Status + Global Quick-Apply -->
+      <div class="panel config-toolbar">
+        <div class="toolbar-row">
+          <div class="ollama-status-wrap">
+            <span class="status-dot" id="ollamaStatusDot"></span>
+            <span id="ollamaStatusText">Ollama Local (http://localhost:11434): não verificado ainda.</span>
+          </div>
+
+          <div class="retries-control">
+            <label for="maxRetriesInput">Max Retries do Juiz:</label>
+            <input id="maxRetriesInput" type="number" min="0" max="10" value="3" />
+          </div>
+        </div>
+
+        <div class="quick-apply-bar">
+          <span class="quick-apply-title">Aplicar a todos os 7 slots:</span>
+          <select id="bulkProviderSelect" aria-label="Provedor para aplicar em todos os slots"></select>
+          <input id="bulkApiKeyInput" type="password" placeholder="API Key (opcional para Ollama/Demo)" autocomplete="off" />
+          <input id="bulkModelInput" type="text" placeholder="Modelo (opcional — vazio usa padrão)" />
+          <button id="bulkApplyBtn" class="btn btn-primary btn-sm" type="button">Aplicar em Todos</button>
+        </div>
+      </div>
+
+      <!-- Grid of 7 Configurable Slot Cards -->
+      <div id="slotsConfigGrid" class="slots-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SEÇÃO 3 — WORKSPACE / ESTÚDIO
+    ========================================================== -->
+    <section id="view-studio" class="view" aria-labelledby="studio-heading">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">WORKSPACE DE ORQUESTRAÇÃO</span>
+          <h1 id="studio-heading">Estúdio Astral AI</h1>
+          <p class="page-subtitle">
+            Execute o pipeline completo dos 7 agentes, acompanhe o progresso em tempo real e exporte os artefatos.
+          </p>
+        </div>
+        <div class="studio-head-actions">
+          <button id="copyActiveOutputBtn" class="btn btn-secondary" type="button" disabled>
+            Copiar Aba Atual
+          </button>
+          <button id="saveProjectBtn" class="btn btn-primary" type="button" disabled>
+            Salvar Projeto no PC (.zip)
+          </button>
+        </div>
+      </div>
+
+      <!-- Prompt Composer -->
+      <div class="panel prompt-panel">
+        <div class="prompt-header">
+          <label for="promptInput" class="prompt-label">Prompt do Projeto</label>
+          <div class="prompt-examples">
+            <span>Exemplos:</span>
+            <button class="chip-btn" type="button" data-example="Crie um gerenciador de tarefas minimalista offline em HTML, CSS e JS puro com filtro por status e salvamento no localStorage.">
+              Gerenciador de Tarefas
+            </button>
+            <button class="chip-btn" type="button" data-example="Crie uma landing page monocromática para uma ferramenta open-source de CLI com seção de documentação rápida e tabela comparativa.">
+              Landing Page CLI
+            </button>
+            <button class="chip-btn" type="button" data-example="Desenvolva uma calculadora de orçamento mensal com gráficos em SVG puro, tema escuro e exportação em CSV.">
+              Calculadora Financeira
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="promptInput"
+          rows="4"
+          placeholder="Descreva o projeto, sistema, interface ou solução que você deseja que os 7 agentes construam..."
+        ></textarea>
+
+        <div class="prompt-footer">
+          <div class="prompt-meta">
+            <span id="studioProviderSummary" class="meta-pill">Configuração carregada</span>
+            <span id="studioRetriesPill" class="meta-pill">Max Retries: 3</span>
+          </div>
+          <div class="prompt-buttons">
+            <button id="cancelPipelineBtn" class="btn btn-ghost" type="button" hidden>
+              Cancelar
+            </button>
+            <button id="runPipelineBtn" class="btn btn-primary" type="button">
+              Executar Pipeline (7 Agentes) ▶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Progress Bar -->
+      <div class="panel progress-panel" aria-live="polite">
+        <div class="progress-top">
+          <div class="progress-info">
+            <strong id="progressHeadline">Pronto para iniciar</strong>
+            <span id="progressSubtext">Aguardando prompt para acionar o Agente Geral.</span>
+          </div>
+          <div class="progress-stats">
+            <span id="progressAttemptBadge" class="meta-pill">Tentativa 0 / 3</span>
+            <span id="progressTimer" class="meta-pill">0.0s</span>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div id="progressSteps" class="progress-steps">
+          <!-- 7 step pills rendered by app.js -->
+        </div>
+      </div>
+
+      <!-- Studio Split: Agent Output Tabs + Judge Verdict Panel -->
+      <div class="studio-workspace-grid">
+        <!-- Left: 7 Agent Output Tabs -->
+        <div class="panel output-panel">
+          <div id="outputTabs" class="output-tabs" role="tablist" aria-label="Saída de cada agente">
+            <!-- 7 tabs rendered by app.js -->
+          </div>
+
+          <div class="output-meta-bar">
+            <div class="output-slot-info">
+              <strong id="activeTabTitle">Geral</strong>
+              <span id="activeTabStats">Aguardando execução</span>
+            </div>
+            <div class="output-tools">
+              <button id="toggleRawBtn" class="btn btn-sm btn-ghost" type="button">
+                Ver Raw
+              </button>
+            </div>
+          </div>
+
+          <div id="outputViewer" class="output-viewer">
+            <div class="empty-state">
+              Execute o pipeline acima para inspecionar o resultado detalhado de cada um dos 7 agentes.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Judge Verdict & Retry Log -->
+        <aside class="panel judge-panel" aria-labelledby="judge-panel-title">
+          <div class="judge-header">
+            <span class="eyebrow">AUDITORIA AUTOMÁTICA</span>
+            <h2 id="judge-panel-title">Veredito do Juiz</h2>
+          </div>
+
+          <div class="verdict-card">
+            <div class="verdict-row">
+              <span id="judgeStatusBadge" class="verdict-badge neutral">AGUARDANDO</span>
+              <span id="judgeScoreValue" class="verdict-score">--/100</span>
+            </div>
+            <div class="verdict-retries">
+              <span>Retries utilizados:</span>
+              <strong id="judgeRetryCounter">0 / 3</strong>
+            </div>
+            <p id="judgeSummaryText" class="verdict-summary">
+              Após a conclusão do Agente Design, o Juiz avaliará a consistência entre Work, Code e Design.
+            </p>
+          </div>
+
+          <div class="judge-errors-block">
+            <h3>Erros / Pontos de Atenção</h3>
+            <ul id="judgeErrorsList" class="judge-errors-list">
+              <li class="muted-item">Nenhum erro registrado.</li>
+            </ul>
+          </div>
+
+          <div class="judge-history-block">
+            <h3>Histórico de Tentativas</h3>
+            <div id="judgeHistoryList" class="judge-history-list">
+              <p class="muted-item">Sem execuções ainda.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Astral AI System — Open-Source MIT License</span>
+      <span>100% Static Web &amp; Tauri Desktop · Zero Telemetry</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

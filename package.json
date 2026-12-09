@@ -1,0 +1,16 @@
+{
+  "name": "astral-ai-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source 7-agent sequential AI orchestrator (BYOK) with Judge self-correction loop — Static Web App & Tauri Desktop",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cesarpadula6-cloud/astral-ai-system.git"
+  }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "astral-ai-system"
+version = "1.0.0"
+description = "Astral AI System — Open-Source 7-Agent Sequential AI Orchestrator"
+authors = ["César"]
+license = "MIT"
+repository = "https://github.com/cesarpadula6-cloud/astral-ai-system"
+edition = "2021"
+
+[lib]
+name = "astral_ai_system_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
