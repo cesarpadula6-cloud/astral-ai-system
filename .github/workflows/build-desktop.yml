@@ -78,38 +78,3 @@ jobs:
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
-
-  bundle-all-os-zip:
-    needs: publish-tauri
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download release assets and create All-OS .zip
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          mkdir -p raw pkg/linux pkg/windows pkg/macos
-          gh release download "$TAG" --repo "${{ github.repository }}" --dir raw
-
-          cp raw/*.AppImage pkg/linux/ 2>/dev/null || true
-          cp raw/*.deb pkg/linux/ 2>/dev/null || true
-          chmod +x pkg/linux/*.AppImage 2>/dev/null || true
-
-          cp raw/*-setup.exe pkg/windows/ 2>/dev/null || true
-          cp raw/*.msi pkg/windows/ 2>/dev/null || true
-
-          cp raw/*_aarch64.dmg pkg/macos/ 2>/dev/null || true
-          cp raw/*_x64.dmg pkg/macos/ 2>/dev/null || true
-
-          cat <<'EOF' > pkg/LEIA-ME.txt
-          Astral AI System — Pacote Multiplataforma (Linux / Windows / macOS)
-          ===================================================================
-
-          - windows/: execute *-setup.exe (ou *.msi)
-          - linux/:   chmod +x *.AppImage && ./*.AppImage (ou sudo dpkg -i *.deb)
-          - macos/:   abra *_aarch64.dmg (Apple Silicon) ou *_x64.dmg (Intel)
-          EOF
-
-          ZIP_NAME="Astral.AI.System_${TAG}_All-OS.zip"
-          (cd pkg && zip -r "../${ZIP_NAME}" .)
-          gh release upload "$TAG" "$ZIP_NAME" --repo "${{ github.repository }}" --clobber

@@ -6,6 +6,7 @@ build/
 # Rust / Tauri build artifacts
 src-tauri/target/
 src-tauri/gen/
+installer/target/
 
 # Environment & secrets
 .env

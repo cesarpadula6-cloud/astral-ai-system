@@ -1,0 +1,12 @@
+[package]
+name = "astral-ai-installer"
+version = "1.0.0"
+edition = "2021"
+description = "Official cross-platform installer for Astral AI System (Windows, Linux, macOS)"
+license = "MIT"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

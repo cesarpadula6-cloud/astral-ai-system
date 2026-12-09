@@ -1,0 +1,112 @@
+name: Build Cross-Platform Installer (.zip)
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'installer/**'
+      - '.github/workflows/build-installer.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: 'windows-latest'
+            artifact_name: 'installer-windows'
+            bin_name: 'astral-ai-installer-windows.exe'
+            rust_target: ''
+          - platform: 'ubuntu-latest'
+            artifact_name: 'installer-linux'
+            bin_name: 'astral-ai-installer-linux'
+            rust_target: ''
+          - platform: 'macos-latest'
+            artifact_name: 'installer-macos'
+            bin_name: 'astral-ai-installer-macos'
+            rust_target: 'aarch64-apple-darwin x86_64-apple-darwin'
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Build Windows installer
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path installer/Cargo.toml
+          mkdir out
+          Copy-Item installer/target/release/astral-ai-installer.exe "out/${{ matrix.bin_name }}"
+
+      - name: Build Linux installer
+        if: matrix.platform == 'ubuntu-latest'
+        run: |
+          cargo build --release --manifest-path installer/Cargo.toml
+          mkdir -p out
+          cp installer/target/release/astral-ai-installer "out/${{ matrix.bin_name }}"
+          chmod +x "out/${{ matrix.bin_name }}"
+
+      - name: Build macOS Universal installer (Apple Silicon + Intel)
+        if: matrix.platform == 'macos-latest'
+        run: |
+          cargo build --release --manifest-path installer/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --manifest-path installer/Cargo.toml --target x86_64-apple-darwin
+          mkdir -p out
+          lipo -create \
+            installer/target/aarch64-apple-darwin/release/astral-ai-installer \
+            installer/target/x86_64-apple-darwin/release/astral-ai-installer \
+            -output "out/${{ matrix.bin_name }}"
+          chmod +x "out/${{ matrix.bin_name }}"
+
+      - name: Upload installer binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: out/*
+
+  package-installer-zip:
+    needs: build-installer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all 3 OS installer binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: installer-pkg
+          merge-multiple: true
+
+      - name: Package Astral-AI-Installer.zip
+        run: |
+          chmod +x installer-pkg/astral-ai-installer-linux installer-pkg/astral-ai-installer-macos
+          (cd installer-pkg && zip -r ../Astral-AI-Installer.zip .)
+          ls -lh Astral-AI-Installer.zip
+
+      - name: Upload Astral-AI-Installer.zip workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Astral-AI-Installer-zip
+          path: Astral-AI-Installer.zip
+
+      - name: Attach Astral-AI-Installer.zip to latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --repo "${{ github.repository }}" --json tagName -q .tagName || true)
+          fi
+          if [ -n "$TAG" ]; then
+            gh release upload "$TAG" Astral-AI-Installer.zip --repo "${{ github.repository }}" --clobber
+          fi
