@@ -101,3 +101,37 @@ O **Astral AI System** é um **orquestrador multi-agente open-source com 7 slots
 - **Detecção Automática do Ollama:** Consulta `http://localhost:11434/api/tags` para listar modelos locais instalados.
 - **Identidade Visual Monocromática:** Tema padrão **Astral Dark** (`#000000` e `#ffffff` alto contraste), alternância para **Astral Light** e seletor **Custom Accent** salvos no `localStorage`.
 - **Salvar Projeto no PC:** Exporta os arquivos de **Work**, **Code**, **Design** e o relatório do **Juiz** em um arquivo `.zip` pronto para uso.
+
+### Como Instalar e Executar
+
+#### Opção 1 — App Desktop (Linux, Windows e macOS)
+1. Acesse a página de [Releases](https://github.com/cesarpadula6-cloud/astral-ai-system/releases/latest) e baixe o instalador do seu sistema:
+   - **Linux:** `.AppImage` (marque como executável com `chmod +x Astral*.AppImage` e execute) ou `.deb` (`sudo dpkg -i astral-ai-system*.deb`).
+   - **Windows:** `.exe` ou `.msi` (execute o instalador normalmente).
+   - **macOS:** `.dmg` (Apple Silicon ou Intel — arraste o app para a pasta **Aplicativos**).
+
+#### Opção 2 — Web App Online
+Acesse diretamente pelo navegador em [https://cesarpadula6-cloud.github.io/astral-ai-system/](https://cesarpadula6-cloud.github.io/astral-ai-system/).
+
+#### Opção 3 — Instalar e Rodar Localmente (Código-Fonte)
+Pré-requisito: **Node.js 18+** instalado.
+```bash
+# 1. Clone o repositório
+git clone https://github.com/cesarpadula6-cloud/astral-ai-system.git
+cd astral-ai-system
+
+# 2. Gere o bundle estático em dist/
+node scripts/build-web.mjs
+
+# 3. Sirva a pasta dist/ localmente
+npx serve dist
+```
+Abra o endereço exibido no terminal (ex: `http://localhost:3000`).
+
+#### Opção 4 — Compilar o App Desktop (Tauri) localmente
+Pré-requisitos: **Node.js 18+**, **Rust** (`rustup`) e dependências nativas do Tauri no sistema.
+```bash
+cargo install tauri-cli
+cargo tauri dev     # Executa em modo desenvolvimento
+cargo tauri build   # Gera o instalador nativo do seu sistema
+```
